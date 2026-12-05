@@ -3,7 +3,7 @@ plugin = {
     displayName = "Cheat Checks",
     command = "cheats",
     prefix = "§5CC",
-    version = "0.1.6",
+    version = "0.1.7",
     minStarfishVersion = "0.1.0-beta.16",
     description = "Beta. Advanced anticheat with 16 checks for bridging, movement and combat. Works in game and replays",
     dependencies = {
@@ -54,6 +54,12 @@ local NO_CHECK_MODES = { "ULTIMATE", "RUSH", "LUCKY", "ARMED", "SWAP" }
 local GAME_START = { "Protect your bed and destroy the enemy beds", "powerful upgrades" }
 local GAME_END_TITLES = { "VICTORY", "GAME OVER" }
 local NPC_NAME = "^[a-z0-9]+$"
+-- Party chat: games only, never replays. The same flag on a player at most every 15 s
+-- (repeats dropped); other flags wait in a queue, 3 s apart per player and 1 s apart
+-- overall. Your party is never named.
+local PARTY_GAP_MS = 1000
+local PARTY_PLAYER_MS = 3000
+local PARTY_SAME_MS = 15000
 
 -- Settings ----------------------------------------------------------------
 
@@ -64,6 +70,7 @@ starfish.schema.section({
     settings = {
         { key = "general.enabled", type = "toggle", default = true, label = "Enabled", description = "Turns all checks on or off." },
         { key = "sound", type = "soundToggle", default = true, label = "Sound", description = "Sound on a flag." },
+        { key = "partyChat", type = "toggle", default = false, label = "Party Chat", description = "Says flags in party chat." },
         { key = "sensitivity", type = "cycle", default = "medium", label = "Sensitivity", description = "Low: blatant only. Medium: recommended. High: more catches, more false flags.", values = {
             { text = "Low", value = "low" },
             { text = "Medium", value = "medium" },
@@ -298,6 +305,28 @@ local function teamOfName(name, uuid)
     return tab and tab.team or nil
 end
 
+-- Which Bed Wars team a tab team is: its name (Red, Blue...) or the colour of its
+-- team letter ("§c§lR "); nil for anything else (a lobby's rank teams).
+local BEDWARS_TEAMS = { red = true, blue = true, green = true, yellow = true, aqua = true, white = true, pink = true, gray = true, grey = true }
+local function teamKey(team)
+    if not team then return nil end
+    local n = tostring(team.name or ""):lower():gsub("%d+$", "")
+    if BEDWARS_TEAMS[n] then return n == "grey" and "gray" or n end
+    local prefix = tostring(team.prefix or "")
+    local letter = prefix:gsub("§.", ""):match("^%s*(.-)%s*$")
+    if not letter:match("^%a$") then return nil end
+    local code = prefix:match("§([0-9a-fA-F])")
+    return code and code:lower() or nil
+end
+
+-- On your own team: never flagged. Unsure: no.
+local function teammate(name, uuid)
+    local me = starfish.players.me()
+    local mine = me and teamKey(me.team)
+    if not mine then return false end
+    return teamKey(teamOfName(name, uuid)) == mine
+end
+
 -- Team colour: hitting a teammate does nothing, so it can't be knockback on them.
 engine.teamOf = function(_, q)
     local team
@@ -383,6 +412,88 @@ local function say(name, uuid, check, vl, reason)
     if cfg("sound") then pcall(starfish.client.world.playSound, "note.pling", { volume = 1.0, pitch = 1.0 }) end
 end
 
+-- Your party, from Hypixel's Mod API (no chat command).
+local party = { known = false, inParty = false, uuids = {}, askedAt = nil, waiting = nil }
+local partySaid = { at = nil, flags = {}, players = {}, queue = {}, timerAt = nil }
+
+local function normUuid(u) return type(u) == "string" and u:gsub("-", ""):lower() or nil end
+
+local function askParty()
+    local t = starfish.time.monotonic()
+    if party.askedAt and t - party.askedAt < 3000 then return end
+    party.askedAt = t
+    pcall(function() starfish.plugins.require("hypixel-mod-api").requestPartyInfo() end)
+end
+
+local function sendParty(text)
+    if party.known and not party.inParty then return end
+    if not party.known then party.waiting = text; askParty(); return end
+    starfish.chat.sendToServer("/pc " .. text)
+end
+
+local function partyClear()
+    partySaid.at, partySaid.flags, partySaid.players, partySaid.queue = nil, {}, {}, {}
+end
+
+local partyPump
+local function partyLater(ms)
+    local t = starfish.time.monotonic()
+    if partySaid.timerAt and partySaid.timerAt <= t + ms then return end
+    partySaid.timerAt = t + ms
+    starfish.timers.delay(ms, function()
+        partySaid.timerAt = nil
+        local ok = pcall(partyPump)
+        if not ok then partySaid.queue = {} end
+    end)
+end
+
+-- Says the next queued flag whose turn it is, and waits for the one after.
+partyPump = function()
+    local q = partySaid.queue
+    if #q == 0 then return end
+    if cfg("partyChat") ~= true or S.clock or not S.inGame then partySaid.queue = {} return end
+    if not party.known then askParty(); partyLater(500) return end
+    if not party.inParty then partySaid.queue = {} return end
+    for i = #q, 1, -1 do if q[i].id and party.uuids[q[i].id] then table.remove(q, i) end end
+    local t = starfish.time.monotonic()
+    local function wait(e)
+        local w = 0
+        if partySaid.at then w = math.max(w, PARTY_GAP_MS - (t - partySaid.at)) end
+        local last = partySaid.players[e.player]
+        if last then w = math.max(w, PARTY_PLAYER_MS - (t - last)) end
+        return w
+    end
+    for i, e in ipairs(q) do
+        if wait(e) <= 0 then
+            table.remove(q, i)
+            partySaid.at = t
+            partySaid.players[e.player] = t
+            starfish.chat.sendToServer(("/pc " .. e.name .. " flagged " .. CHECK[e.check].label .. " (VL " .. JSSTR(e.vl) .. ")"):sub(1, 100))
+            break
+        end
+    end
+    if #q == 0 then return end
+    local soonest
+    for _, e in ipairs(q) do local w = wait(e); if not soonest or w < soonest then soonest = w end end
+    partyLater(math.max(50, soonest))
+end
+
+-- Queues the flag for party chat, if that's on (see PARTY_SAME_MS).
+local function partyFlag(name, uuid, check, vl)
+    if cfg("partyChat") ~= true or S.clock or not S.inGame then return end
+    local id = normUuid(uuid)
+    if id and party.uuids[id] then return end
+    local t, player = starfish.time.monotonic(), plain(name):lower()
+    local key = player .. "|" .. check
+    for _, e in ipairs(partySaid.queue) do
+        if e.key == key then e.vl = vl return end
+    end
+    if partySaid.flags[key] and t - partySaid.flags[key] < PARTY_SAME_MS then return end
+    partySaid.flags[key] = t
+    table.insert(partySaid.queue, { key = key, player = player, name = plain(name), id = id, check = check, vl = vl })
+    partyPump()
+end
+
 engine.onFlag = function(_, f)
     if not CHECK[f.check] or cfg("checks." .. f.check) == false then return end
     if not S.inGame or (not S.clock and noCheckMode()) then return end
@@ -391,6 +502,10 @@ engine.onFlag = function(_, f)
     -- (NPCs and Watchdog's fake players have scrambled §k names.)
     if not raw or raw:sub(1, 3) == "§k" then return end
     local replay = S.clock ~= nil
+    if not replay then
+        local ok, same = pcall(teammate, raw, p.uuid)
+        if ok and same then return end
+    end
     local name = replay and plain(raw) or raw
     if (replay and #name == 10 and name:match(NPC_NAME)) or (not replay and uuidVersion(p.uuid) == 2) then return end
     local rec = S.flagged[name]
@@ -404,6 +519,7 @@ engine.onFlag = function(_, f)
     starfish.log.debug("Flagging " .. name .. " for " .. f.check .. " (VL " .. JSSTR(f.vl) .. "): " .. tostring(f.reason))
     starfish.events.emit("cheatchecks:flag", { name = plain(name), uuid = rec.uuid, check = f.check, label = CHECK[f.check].label, vl = f.vl, reason = tostring(f.reason), replay = replay })
     if S.muted[plain(name):lower()] then return end
+    if not replay then pcall(partyFlag, name, rec.uuid, f.check, f.vl) end
     if not repeatOk(name .. "|" .. f.check, f.t) then return end
     say(name, rec.uuid, f.check, f.vl, f.reason)
 end
@@ -453,13 +569,30 @@ local function myEid()
     return S.myEid
 end
 
+on("hypixel:party_info", function(d)
+    if not d.success then return end
+    party.known, party.inParty, party.uuids = true, d.inParty == true, {}
+    for _, m in ipairs(d.members or {}) do
+        local id = normUuid(m.uuid)
+        if id then party.uuids[id] = true end
+    end
+    local waiting = party.waiting
+    party.waiting = nil
+    if waiting and party.inParty and cfg("partyChat") == true and S.inGame and not S.clock then
+        starfish.chat.sendToServer("/pc " .. waiting)
+    end
+    pcall(partyPump)
+end)
+
 -- A new world: everyone starts fresh.
 on("session:join", function(d)
+    partySaid.queue = {}
     S.myEid = d.entityId
     S.inGame, S.inLobby, S.clock, S.mode, S.myHealth = false, false, nil, nil, nil
     reset()
 end)
 on("world:respawn", function()
+    partySaid.queue = {}
     S.inGame, S.inLobby, S.clock, S.myHealth = false, false, nil, nil
     reset()
 end)
@@ -508,6 +641,9 @@ on("chat:receive", function(d)
                 S.flagged, S.flaggedOrder, S.seen = {}, {}, {}
                 engine:clearScores()
             end
+            -- Who's in your party now, for Party Chat.
+            if not S.clock then partyClear() end
+            if cfg("partyChat") == true and not S.clock then party.known = false; askParty() end
             return
         end
     end
