@@ -3,9 +3,9 @@ plugin = {
     displayName = "Cheat Checks",
     command = "cheats",
     prefix = "§5CC",
-    version = "0.1.7",
+    version = "1.0.0",
     minStarfishVersion = "0.1.0-beta.16",
-    description = "Beta. Advanced anticheat with 16 checks for bridging, movement and combat. Works in game and replays",
+    description = "Advanced anticheat with 16 checks for bridging, movement and combat. Works in game and replays",
     dependencies = {
         { name = "hypixel-mod-api" },
     },
@@ -246,8 +246,11 @@ function ReplayClock:bar(text, real)
     local state, pos, speed = text:match("(%a+)%s+([%d:]+)%s*/.-([%d.]+)x")
     if not state or (state ~= "Playing" and state ~= "Paused" and state ~= "Finished") then return nil end
     self:now(real)
+    local wasPaused, wasSpeed = self.paused, self.speed
     self.paused = state ~= "Playing"
     self.speed = math.max(0.05, tonumber(speed) or 1)
+    -- Paused, played or a new speed (Milo 2026-12-05: flags only at 1.0x).
+    self.changed = self.paused ~= wasPaused or math.abs(self.speed - wasSpeed) > 0.001
     local at = clockSecs(pos) * 1000
     if not self.at then self.at = at; return nil end
     if at < self.at - 2500 or at > self.at + 3500 then
@@ -260,6 +263,8 @@ function ReplayClock:bar(text, real)
     if self.at > at + 1000 then self.at = at + 1000 end
     return nil
 end
+-- Playing at 1.0x: the only time flags are said (at other speeds packets come bunched or spread out).
+function ReplayClock:normal() return not self.paused and math.abs(self.speed - 1) < 0.01 end
 function ReplayClock:label()
     local s = math.floor((self.at or 0) / 1000)
     local h, m, sec = s // 3600, (s // 60) % 60, s % 60
@@ -498,6 +503,9 @@ engine.onFlag = function(_, f)
     if not CHECK[f.check] or cfg("checks." .. f.check) == false then return end
     if not S.inGame or (not S.clock and noCheckMode()) then return end
     local p = f.player
+    -- Spectators never flag, and replays only at 1.0x.
+    if p.gamemode == 3 or engine:hidden(p) then return end
+    if S.clock and not S.clock:normal() then return end
     local raw = nameOf(p)
     -- (NPCs and Watchdog's fake players have scrambled §k names.)
     if not raw or raw:sub(1, 3) == "§k" then return end
@@ -629,6 +637,10 @@ on("chat:receive", function(d)
             -- Back over a bit already watched: start the scores again, or it only flags on a second watch.
             if jump.back then engine:clearScores() end
             S.seen = {} -- watching a bit again: say its flags again too
+        elseif S.clock.changed then
+            -- Paused, played or a new speed: timing across the change means nothing.
+            engine:addStall(S.clock.t - 1500, S.clock.t + 1500)
+            engine:clearScores()
         end
         return
     end
