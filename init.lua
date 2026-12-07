@@ -3,7 +3,7 @@ plugin = {
     displayName = "Cheat Checks",
     command = "cheats",
     prefix = "§5CC",
-    version = "1.0.0",
+    version = "1.0.1",
     minStarfishVersion = "0.1.0-beta.16",
     description = "Advanced anticheat with 16 checks for bridging, movement and combat. Works in game and replays",
     dependencies = {
@@ -22,9 +22,9 @@ local BLOCK_IDS = require("blocknames")
 
 local CHECKS = {
     { "Eagle", "Eagle", "Crouching for 1-3 ticks at every block while bridging." },
-    { "Scaffold", "Scaffold", "Keep-Y, towering, a block every tick, fast backwards bridging, safewalk, or a pitch locked at 85." },
+    { "Scaffold", "Scaffold", "Keep-Y, towering, safewalk or too-fast bridging." },
     { "FastMine", "FastMine", "Breaking blocks faster than possible." },
-    { "AutoTool", "Auto Tool", "The right tool comes into their hand the tick they start mining." },
+    { "AutoTool", "Auto Tool", "Swaps to the right tool instantly." },
     { "BreakDelay", "No Break Delay", "Starting the next block straight after a break." },
     { "Timer", "Timer", "Frozen in mid-air, then carrying on from the same spot." },
     { "Stasis", "Stasis", "Hanging still in mid-air while still turning, placing or swinging." },
@@ -33,9 +33,9 @@ local CHECKS = {
     { "AntiFireball", "Anti Fireball", "Head snaps onto a fireball and hits it back at once." },
     { "AutoBlock", "AutoBlock", "Sword unblocked for one tick at each hit." },
     { "BlockHit", "Auto Block-Hit", "Blocking right after nearly every hit, same timing each time." },
-    { "AutoDefend", "Auto Defend", "Covering a bed faster than by hand, or in an auto defense's order." },
+    { "AutoDefend", "Auto Defend", "Covers a bed too fast." },
     { "AutoClutch", "Auto Clutch", "Knocked off, then saved by a head snap and blocks every tick." },
-    { "AutoBlockIn", "Auto Block-In", "Walls round themselves faster than by hand." },
+    { "AutoBlockIn", "Auto Block-In", "Blocks themselves in too fast." },
     { "JumpReset", "Jump Reset", "Jumping the exact tick knockback lands on nearly every hit." },
 }
 local CHECK = {}
@@ -47,7 +47,7 @@ local SENSITIVITY = {
     medium = {},
     high = { all = 0.5 },
 }
--- A player's flag line for one check repeats at most every 5 s once it has flagged 3+ times in 5 min.
+-- A player's flag line for one check repeats at most every 5 s once it has flagged 4+ times in 5 min.
 local REPEAT = { n = 3, windowMs = 300000, gapMs = 5000 }
 -- Modes whose items look like cheats (auto bridges, dashes, double jumps): no flags there.
 local NO_CHECK_MODES = { "ULTIMATE", "RUSH", "LUCKY", "ARMED", "SWAP" }
@@ -83,7 +83,7 @@ do
     for _, c in ipairs(CHECKS) do
         settings[#settings + 1] = { key = "checks." .. c[1], type = "toggle", default = true, label = c[2], description = c[3] }
     end
-    starfish.schema.section({ key = "checks", label = "Checks", description = "Turn single checks on or off.", settings = settings })
+    starfish.schema.section({ key = "checks", label = "Checks", description = "Turn checks on or off.", settings = settings })
 end
 
 local cfgCache, cfgAt = {}, -1e9
@@ -249,7 +249,7 @@ function ReplayClock:bar(text, real)
     local wasPaused, wasSpeed = self.paused, self.speed
     self.paused = state ~= "Playing"
     self.speed = math.max(0.05, tonumber(speed) or 1)
-    -- Paused, played or a new speed (Milo 2026-12-05: flags only at 1.0x).
+    -- Paused, played or a new speed (flags only at 1.0x).
     self.changed = self.paused ~= wasPaused or math.abs(self.speed - wasSpeed) > 0.001
     local at = clockSecs(pos) * 1000
     if not self.at then self.at = at; return nil end
@@ -293,7 +293,7 @@ local function nowT()
     return real
 end
 
-local function uuidVersion(u) return type(u) == "string" and tonumber(u:sub(15, 15), 16) or nil end
+local function uuidVersion(u) return type(u) == "string" and tonumber((u:gsub("-", "")):sub(13, 13), 16) or nil end
 
 local function playerByUuid(u) return u and starfish.players.byUuid(u) or nil end
 
@@ -325,9 +325,16 @@ local function teamKey(team)
 end
 
 -- On your own team: never flagged. Unsure: no.
-local function teammate(name, uuid)
+local function myTeam()
     local me = starfish.players.me()
     local mine = me and teamKey(me.team)
+    -- Remembered for the game: after you're out your own team can't be read.
+    if mine and S.inGame and not S.clock then S.myTeam = mine end
+    return mine or (S.inGame and S.myTeam) or nil
+end
+
+local function teammate(name, uuid)
+    local mine = myTeam()
     if not mine then return false end
     return teamKey(teamOfName(name, uuid)) == mine
 end
@@ -374,7 +381,7 @@ end
 local function reset()
     world.forced = nil
     engine:reset()
-    S.flagged, S.flaggedOrder, S.seen, S.muted = {}, {}, {}, {}
+    S.flagged, S.flaggedOrder, S.seen, S.muted, S.myTeam = {}, {}, {}, {}, nil
 end
 
 -- Flags ---------------------------------------------------------------------
@@ -404,13 +411,15 @@ local function displayName(name, uuid)
 end
 
 local function cap(s) s = tostring(s or ""); return s:sub(1, 1):upper() .. s:sub(2) end
+-- Engine reasons, without the bracketed notes.
+local function short(s) return (tostring(s or ""):gsub("%s*%b()", "")) end
 
 local function say(name, uuid, check, vl, reason)
     local c = CHECK[check]
     local vlText = JSSTR(vl)
     local where = S.clock and ("§8[Replay " .. S.clock:label() .. "] ") or ""
-    local hover = "§f" .. name .. " §7- §5" .. c.label .. " §8(VL " .. vlText .. ")"
-        .. (reason and reason ~= "" and ("\n§7" .. cap(reason)) or "")
+    local hover = "§f" .. name .. " §7- §5" .. c.label
+        .. (reason and reason ~= "" and ("\n§7" .. cap(short(reason))) or "")
         .. "\n\n§8" .. c.description
     local line = where .. displayName(name, uuid) .. " §7flagged §5" .. c.label .. " §8(VL " .. vlText .. ")"
     starfish.chat.info(starfish.text.of(line):hover(hover))
@@ -418,7 +427,7 @@ local function say(name, uuid, check, vl, reason)
 end
 
 -- Your party, from Hypixel's Mod API (no chat command).
-local party = { known = false, inParty = false, uuids = {}, askedAt = nil, waiting = nil }
+local party = { known = false, inParty = false, uuids = {}, askedAt = nil }
 local partySaid = { at = nil, flags = {}, players = {}, queue = {}, timerAt = nil }
 
 local function normUuid(u) return type(u) == "string" and u:gsub("-", ""):lower() or nil end
@@ -428,12 +437,6 @@ local function askParty()
     if party.askedAt and t - party.askedAt < 3000 then return end
     party.askedAt = t
     pcall(function() starfish.plugins.require("hypixel-mod-api").requestPartyInfo() end)
-end
-
-local function sendParty(text)
-    if party.known and not party.inParty then return end
-    if not party.known then party.waiting = text; askParty(); return end
-    starfish.chat.sendToServer("/pc " .. text)
 end
 
 local function partyClear()
@@ -499,12 +502,14 @@ local function partyFlag(name, uuid, check, vl)
     partyPump()
 end
 
-engine.onFlag = function(_, f)
+local function onFlag(f)
     if not CHECK[f.check] or cfg("checks." .. f.check) == false then return end
     if not S.inGame or (not S.clock and noCheckMode()) then return end
     local p = f.player
     -- Spectators never flag, and replays only at 1.0x.
     if p.gamemode == 3 or engine:hidden(p) then return end
+    local tab = playerByUuid(p.uuid)
+    if tab and tab.gamemode == "spectator" then return end
     if S.clock and not S.clock:normal() then return end
     local raw = nameOf(p)
     -- (NPCs and Watchdog's fake players have scrambled §k names.)
@@ -530,6 +535,13 @@ engine.onFlag = function(_, f)
     if not replay then pcall(partyFlag, name, rec.uuid, f.check, f.vl) end
     if not repeatOk(name .. "|" .. f.check, f.t) then return end
     say(name, rec.uuid, f.check, f.vl, f.reason)
+end
+engine.onFlag = function(_, f)
+    -- Its own pcall: a display error mustn't cut the engine's packet short.
+    local ok, err = pcall(onFlag, f)
+    if not ok then
+        S.errors = S.errors + 1; S.lastError = "flag: " .. tostring(err)
+    end
 end
 
 -- For other plugins: getFlags(name) -> { {check, label, vl}, ... } or nil;
@@ -583,11 +595,6 @@ on("hypixel:party_info", function(d)
     for _, m in ipairs(d.members or {}) do
         local id = normUuid(m.uuid)
         if id then party.uuids[id] = true end
-    end
-    local waiting = party.waiting
-    party.waiting = nil
-    if waiting and party.inParty and cfg("partyChat") == true and S.inGame and not S.clock then
-        starfish.chat.sendToServer("/pc " .. waiting)
     end
     pcall(partyPump)
 end)
@@ -650,7 +657,8 @@ on("chat:receive", function(d)
         if text:find(phrase, 1, true) then
             if not S.inGame or not S.clock then
                 S.inGame = true
-                S.flagged, S.flaggedOrder, S.seen = {}, {}, {}
+                S.flagged, S.flaggedOrder, S.seen, S.myTeam = {}, {}, {}, nil
+                if not S.clock then pcall(myTeam) end
                 engine:clearScores()
             end
             -- Who's in your party now, for Party Chat.
@@ -688,7 +696,7 @@ local function guessBefore(k, x, y, z, newType, state)
     return state
 end
 on("world:blockChange", function(d)
-    local x, y, z = d.x, d.y, d.z
+    local x, y, z = math.floor(d.x), math.floor(d.y), math.floor(d.z)
     local state = ((numId(d.blockId) or 0) << 4) | ((d.meta or 0) & 15)
     local k = key(x, y, z)
     local raw = world:raw(x, y, z)
@@ -895,6 +903,8 @@ end)
 starfish.commands.register("status", { description = "Show what the checks see" }, function()
     local unknown = {}
     for n in pairs(unknownNames) do unknown[#unknown + 1] = n end
+    table.sort(unknown)
+    if #unknown > 5 then unknown = { unknown[1], unknown[2], unknown[3], unknown[4], unknown[5], "+" .. (#unknown - 5) } end
     local players = 0
     for _ in ITER(engine.players:values()) do players = players + 1 end
     return starfish.ui.lines({
@@ -933,13 +943,13 @@ starfish.commands.register("check", {
             if vl > 0 then
                 local v = JSSTR(math.floor(vl * 10 + 0.5) / 10)
                 local state = p.alertAt[n] and ("§cflagged §8(VL " .. v .. ")") or ("§eVL " .. v .. "§8/" .. JSSTR(LIMITS[n] * sensitivity(n)))
-                lines[#lines + 1] = " §7" .. c[2] .. ": " .. state .. (p.why[n] and ("§8 - " .. p.why[n]) or "")
+                lines[#lines + 1] = " §7" .. c[2] .. ": " .. state .. (p.why[n] and ("§8 - " .. short(p.why[n])) or "")
             else
                 clean[#clean + 1] = c[2]
             end
         end
     end
-    if #clean > 0 then lines[#lines + 1] = " §7Nothing on: §a" .. table.concat(clean, "§8, §a") end
+    if #clean > 0 then lines[#lines + 1] = " §a" .. #clean .. " clean" end
     return starfish.ui.lines(lines)
 end)
 
