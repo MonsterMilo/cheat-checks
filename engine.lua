@@ -1,4 +1,4 @@
--- Cheat Checks engine (compiled to Lua, build a681d86f). Do not edit by hand.
+-- Cheat Checks engine (compiled to Lua, build 7db6171d). Do not edit by hand.
 local __exports = {}
 local STAND, TICK, DEG, PASSABLE, CLIMB_OR_SLOW, SWORDS, FOOD, BOW, TOOLS, PICKS, AXES, toolFits, BED, WEB, LADDER, TALL, FALL, solid, isBlockItem, wrap, adiff, yawTo, CFG, Player, Engine, myauSlots, myauIndex, FACES, raycast, BLOCK_NAMES, blockName
 STAND = AN(2, (((-0.3) - (1 / 32)) - 0.001), ((0.3 + (1 / 32)) + 0.001))
@@ -35,7 +35,7 @@ if (a < (-180)) then a = (a + 360); end
 do return a end end
 adiff = function(_, a, b)  return Math.abs(wrap(nil, (a - b))) end
 yawTo = function(_, dx, dz)  return (Math.atan2((-dx), dz) * DEG) end
-CFG = {alertGapMs = 1000, eagleAlertGapMs = 2000, handBridgeGapMs = 700, handBridgeLeadMs = 600, handBridgeHoldMs = 150, handBridgeCrouchedShare = 0.1, handBridgeMaxBlocks = 12, skipDiagShare = 0.5, eagleWindow = 2500, eagleMinCrouches = 4, eagleShortMs = 125, eagleSlowMs = 175, eagleSlowAmount = 0.5, eagleSlowSpread = 0.35, eagleLateShare = 0.3, eagleOneTickMs = 75, eagleShortShare = 0.75, eagleHeldShare = 0.4, eagleMinPitch = 50, eagleVL = 3, eagleBlatantN = 4, eagleBlatantMiss = 1, eagleWaitMs = 1000, displaceMinDist = 1.2, eagleFadePerSec = 0.25, eagleFadeAfterMs = 2000, skipMinBlocks = 6, skipMinCrouches = 2, skipMaxShare = 1, skipStepMs = 120, skipMinSkipped = 2, skipShortMs = 125, skipGapMs = 700, skipAmount = 1.5, eagleFallCool = 1.5, eagleEdgeSpread = 0.55, eagleEdgeWindow = 10000, eagleEdgeN = 12, eagleNeedEdges = true, keepYMinBlocks = 6, keepYMinSpeed = 3.5, keepYMidAirShare = 0.7, keepYVL = 2, keepYGapMs = 700, backMinSpeed = 5.2, backMinBlocks = 5, backVL = 2, rotFailRun = 5, rotVL = 2, rotCrouchMs = 1500, ravenPitchByte = 60, ravenMinBlocks = 10, ravenMinYaws = 8, ravenVL = 2, fastMineVL = 4, fastMineDonePct = 95, breakDelayShortMs = 175, breakDelayMinRun = 4, breakDelayVL = 1.5, breakDelayQuickMs = 120, stasisMinMs = 300, stasisVL = 1, hitHangMs = 1000, hitHangHitMs = 2500, freezeSlackMs = 250, freezeRate = 0.8, freezeMargin = 1, freezeMinTicks = 4, freezeVL = 1, freezeQuietMs = 2000, freezeWetMs = 1000, displaceAt = 60, displaceAround = 40, displaceMaxUpdates = 3, displaceLongAt = 120, displaceVL = 2, displaceOneAt = 75, abWindow = 6000, abMinCycles = 5, abShare = 0.7, abVL = 2, defendRadius = 3, defendBlocks = 13, defendMs = 1000, defendOrder = 6, defendOrderMs = 1600, defendVL = 1, defendSwaps = 3, defendSwapGap = 110, defendSwapMs = 1500, towerRise = 3, towerRate = 3.5, tellyWindow = 3500, tellyPlaces = 5, tellyTurn = 60, tellyRepeat = 3, clutchVL = 2, clutchMinScore = 1, fastPlaceRun = 7, fastPlaceSecond = 15, blockInMs = 400, blockInMin = 4, blockInQuickTurns = 2, blockInFast = 6, blockInFastMs = 600, blockInVL = 2, blockInSteady = 0.25, blockInRing = 5, blockInRingMs = 300, blockInRingSides = 3, blockInRingMove = 0.6, auraReach = 4.5, auraAim = 25, auraTurn = 60, auraWindowMs = 2000, auraSwitches = 3, auraVL = 2, auraGapMs = 160, auraFlickMs = 600, auraFlickDeg = 75, auraFlicks = 4, auraFlickAim = 35, auraFlickRange = 10, auraEnemyNear = 6, displaceOtherAim = 40, displaceBusyMs = 1500, snapBackDeg = 15, snapHurtMs = 250, auraAimReplay = 35, auraGapMsReplay = 250, auraFlickMsReplay = 900, autoToolMs = 60, autoToolBackMs = 150, autoToolMin = 3, autoToolVL = 2, autoToolNextMs = 110, autoToolNextMin = 4, fbReach = 6, fbAim = 15, fbSnapMs = 300, fbSnap = 45, fbVL = 2, jumpResetMinHits = 8, jumpResetShare = 0.8, jumpResetVL = 2, jumpResetStandMs = 150, blockHitHits = 10, blockHitMin = 8, blockHitSpanMs = 15000, blockHitAfterMs = 400, blockHitBand = 0.75, blockHitVL = 2, hitClutchMs = 3000, hitClutchBlocks = 8, hitClutchHits = 3, hitClutchLevels = 2, blindMs = 3000, blindSpeed = 3.5, blindPitch = 75, blindSwings = 8, blindBack = 0.85, blindWander = 40, blindVL = 2, safeMinBlocks = 8, safeMinMs = 2000, safeGapMs = 700, safeHeadDeg = 5, safeMinSpeed = 2, safeBack = 110, safeMaxDiag = 0.6, safeVL = 2, lockN = 5, lockSpeed = 4, lockYaw = 5, lockPitch = 10, rjDeg = 60, rjMin = 5, rjPerBlock = 0.5, dsMinBlocks = 8, dsDiag = 0.6, dsPerBlock = 0.7, dsMaxMedMs = 110, dsMinSpeed = 2.5, diagMinBlocks = 16, diagMinMs = 3000, diagMinSpeed = 3.7, diagHeadDeg = 3}
+CFG = {alertGapMs = 1000, eagleAlertGapMs = 2000, handBridgeGapMs = 700, handBridgeLeadMs = 600, handBridgeHoldMs = 150, handBridgeCrouchedShare = 0.1, handBridgeMaxBlocks = 12, skipDiagShare = 0.5, eagleWindow = 2500, eagleMinCrouches = 4, eagleShortMs = 125, eagleSlowMs = 175, eagleSlowAmount = 0.5, eagleSlowSpread = 0.35, eagleLateShare = 0.3, eagleOneTickMs = 75, eagleShortShare = 0.75, eagleHeldShare = 0.4, eagleMinPitch = 50, eagleVL = 3, eagleBlatantN = 4, eagleBlatantMiss = 1, eagleWaitMs = 1000, displaceMinDist = 1.2, eagleFadePerSec = 0.25, eagleFadeAfterMs = 2000, skipMinBlocks = 6, skipMinCrouches = 2, skipMaxShare = 1, skipStepMs = 120, skipMinSkipped = 2, skipShortMs = 125, skipGapMs = 700, skipAmount = 1.5, eagleFallCool = 1.5, eagleEdgeSpread = 0.55, eagleEdgeWindow = 10000, eagleEdgeN = 12, eagleNeedEdges = true, keepYMinBlocks = 6, keepYMinSpeed = 3.5, keepYMidAirShare = 0.7, keepYVL = 2, keepYGapMs = 700, backMinSpeed = 5.2, backMinBlocks = 5, backVL = 2, rotFailRun = 5, rotVL = 2, rotCrouchMs = 1500, ravenPitchByte = 60, ravenMinBlocks = 10, ravenMinYaws = 8, ravenVL = 2, fastMineVL = 4, fastMineDonePct = 95, breakDelayShortMs = 175, breakDelayMinRun = 4, breakDelayVL = 1.5, breakDelayQuickMs = 120, stasisMinMs = 300, stasisVL = 1, hitHangMs = 1000, hitHangHitMs = 2500, freezeSlackMs = 250, freezeRate = 0.8, freezeMargin = 1, freezeMinTicks = 4, freezeVL = 1, freezeQuietMs = 2000, freezeWetMs = 1000, displaceAt = 60, displaceAround = 40, displaceMaxUpdates = 3, displaceLongAt = 120, displaceVL = 2, displaceOneAt = 75, abWindow = 6000, abMinCycles = 5, abShare = 0.7, abVL = 2, defendRadius = 3, defendBlocks = 13, defendMs = 1000, defendOrder = 6, defendOrderMs = 1600, defendVL = 1, defendSwaps = 3, defendSwapGap = 110, defendSwapMs = 1500, towerRise = 3, towerRate = 3.5, tellyWindow = 3500, tellyPlaces = 5, tellyTurn = 60, tellyRepeat = 3, clutchVL = 2, clutchMinScore = 1, clutchSnapFromPitch = 60, fastPlaceRun = 7, fastPlaceSecond = 15, blockInMs = 400, blockInMin = 4, blockInQuickTurns = 2, blockInFast = 6, blockInFastMs = 600, blockInVL = 2, blockInSteady = 0.25, blockInRing = 5, blockInRingMs = 300, blockInRingSides = 3, blockInRingMove = 0.6, auraReach = 4.5, auraAim = 25, auraTurn = 60, auraWindowMs = 2000, auraSwitches = 3, auraVL = 2, auraGapMs = 160, auraFlickMs = 600, auraFlickDeg = 75, auraFlicks = 4, auraFlickAim = 35, auraFlickRange = 10, auraEnemyNear = 6, displaceOtherAim = 40, displaceBusyMs = 1500, fightOverlapMs = 3000, snapBackDeg = 15, snapHurtMs = 250, auraAimReplay = 35, auraGapMsReplay = 250, auraFlickMsReplay = 900, autoToolMs = 60, autoToolBackMs = 150, autoToolMin = 3, autoToolVL = 2, autoToolNextMs = 110, autoToolNextMin = 4, fbReach = 6, fbAim = 15, fbSnapMs = 300, fbSnap = 45, fbVL = 2, jumpResetMinHits = 8, jumpResetShare = 0.8, jumpResetVL = 2, jumpResetStandMs = 150, blockHitHits = 10, blockHitMin = 8, blockHitSpanMs = 15000, blockHitAfterMs = 400, blockHitBand = 0.75, blockHitVL = 2, hitClutchMs = 3000, hitClutchBlocks = 8, hitClutchHits = 3, hitClutchLevels = 2, blindMs = 3000, blindSpeed = 3.5, blindPitch = 75, blindSwings = 8, blindBack = 0.85, blindWander = 40, blindVL = 2, safeMinBlocks = 8, safeMinMs = 2000, safeGapMs = 700, safeHeadDeg = 5, safeMinSpeed = 2, safeBack = 110, safeMaxDiag = 0.6, safeVL = 2, lockN = 5, lockSpeed = 4, lockYaw = 5, lockPitch = 10, rjDeg = 60, rjMin = 5, rjPerBlock = 0.5, dsMinBlocks = 8, dsDiag = 0.6, dsPerBlock = 0.7, dsMaxMedMs = 110, dsMinSpeed = 2.5, diagMinBlocks = 16, diagMinMs = 3000, diagMinSpeed = 3.7, diagHeadDeg = 3}
 Player = CLASS("Player")
 Player.constructor = function(this, id, uuid, t)  this.id = id;
 this.uuid = uuid;
@@ -445,6 +445,10 @@ if T(this.debug) then this:debug(p, check, amount, reason, t); end
 local gap = IFX((check == "Eagle"), function() return this.cfg.eagleAlertGapMs end, function() return this.cfg.alertGapMs end);
 if (GE(p.vl[check], limit) and ((not T(p.alertAt[check])) or ((t - p.alertAt[check]) >= gap))) then p.alertAt[check] = t;
 this:onFlag({player = p, check = check, vl = (Math.round((p.vl[check] * 10)) / 10), reason = p.why[check], t = t}); end end
+Engine.displacedLately = function(this, p, t)  do return ANDF(p.displaceFlagAt, function() return LT((t - p.displaceFlagAt), this.cfg.fightOverlapMs) end) end end
+Engine.addDisplace = function(this, p, amount, reason, t)  if (T(p.auraAt) and LT((t - p.auraAt), this.cfg.fightOverlapMs)) then do return end end
+p.displaceFlagAt = t;
+this:add(p, "Displace", amount, reason, t, this.cfg.displaceVL); end
 Engine.cool = function(this, p, check, amount)  if T(p.vl[check]) then p.vl[check] = Math.max(0, (p.vl[check] - amount)); end end
 Engine.addEagle = function(this, p, amount, reason, t, limit)  (function() p.eaglePend = OR(p.eaglePend, AN(0)); return p.eaglePend end)():push({amount = amount, reason = reason, t = t, limit = limit});
 (function() this.eagleWaiting = OR(this.eagleWaiting, NEW(Set)); return this.eagleWaiting end)():add(p);
@@ -680,11 +684,13 @@ local top = ANDF(AND(inX, inZ), function() return (dy == 2) end);
 if ((not T(body)) and (not T(top))) then do return false end end
 local spot = (JSSTR((JSSTR((JSSTR((JSSTR(pl.x) .. JSSTR(","))) .. JSSTR(pl.y))) .. JSSTR(","))) .. JSSTR(pl.z));
 local dir = (T(top) and "top" or (JSSTR((JSSTR(Math.sign((pl.x - Math.floor(pos.x)))) .. JSSTR(","))) .. JSSTR(Math.sign((pl.z - Math.floor(pos.z))))));
+local face = (T(top) and "top" or AN(4, AND(LT(pl.x, xs[0]), "W"), AND(GT(pl.x, xs[1]), "E"), AND(LT(pl.z, zs[0]), "N"), AND(GT(pl.z, zs[1]), "S")):filter(Boolean):join(""));
 local R = (function() p.ring = OR(p.ring, AN(0)):filter(function(_, e)  return (LE((t - e.t), c.blockInRingMs) and (e.spot ~= spot)) end); return p.ring end)();
-R:push({t = t, spot = spot, dir = dir, px = pos.x, pz = pos.z});
+R:push({t = t, spot = spot, dir = dir, face = face, px = pos.x, pz = pos.z});
 if (T(p.blockInAt) and ((t - p.blockInAt) < 3000)) then do return false end end
 local sides = NEW(Set, R:map(function(_, e)  return e.dir end)).size;
 if ((LT(R.length, c.blockInRing) or LT(sides, c.blockInRingSides)) or T(this:stalled((R[0].t - 300), t))) then do return false end end
+if LT(NEW(Set, R:map(function(_, e)  return e.face end):filter(function(_, f)  return ((f.length == 1) or (f == "top")) end)).size, 2) then do return false end end
 if T(R:some(function(_, e)  return GT(Math.hypot((e.px - pos.x), (e.pz - pos.z)), c.blockInRingMove) end)) then do return false end end
 p.blockInAt = t;
 this:add(p, "AutoBlockIn", 2, ("placed " .. JSSTR(R.length) .. " blocks right round their body in " .. JSSTR(TOFIXED(((t - R[0].t) / 1000), 2)) .. "s on " .. JSSTR(sides) .. " sides (by hand that takes about a second)"), t, c.blockInVL);
@@ -784,7 +790,7 @@ local onto = ORF(this:flickTarget(p, b.yaw, b.t), function() return this:flickTa
 if (((GE(adiff(nil, a.yaw, b.yaw), c.auraFlickDeg) and GE(close.length, 2)) and T(close:some(function(_, __p101) local q = __p101[0] return (not T(this:sameTeam(p, q))) end))) and T(onto)) then F:push({t = b.t, dir = dir, deg = Math.round(adiff(nil, a.yaw, b.yaw)), onto = onto});
 local rev = 0;
 do local i = 1; while LT(i, F.length) do do if (F[i].dir ~= F[(i - 1)].dir) then rev = rev + 1; end end  i = i + 1; end end
-if (((GE(F.length, c.auraFlicks) and (rev >= (c.auraFlicks - 2))) and GE(NEW(Set, F:map(function(_, e)  return e.onto end)).size, 2)) and (not (T(p.auraAt) and ((b.t - p.auraAt) < 3000)))) then p.auraAt = b.t;
+if ((((GE(F.length, c.auraFlicks) and (rev >= (c.auraFlicks - 2))) and GE(NEW(Set, F:map(function(_, e)  return e.onto end)).size, 2)) and (not (T(p.auraAt) and ((b.t - p.auraAt) < 3000)))) and (not T(this:displacedLately(p, b.t)))) then p.auraAt = b.t;
 this:add(p, "KillAura", 2, ("head flicked " .. JSSTR(F.length) .. " times in " .. JSSTR(TOFIXED(((b.t - F[0].t) / 1000), 2)) .. "s while hitting (turns of " .. JSSTR(F:map(function(_, e)  return (JSSTR(e.deg) .. JSSTR("°")) end):join(", ")) .. "), back and forth faster than a hand can"), t, c.auraVL);
 do return end end end
 local ap = this:posAt(p, b.t);
@@ -792,7 +798,7 @@ local ta = this:auraTarget(p, a.yaw, a.t, this:posAt(p, a.t)); local tb = this:a
 if ((((not T(ta)) or (not T(tb))) or (ta == tb)) or (T(this:sameTeam(p, ta)) and T(this:sameTeam(p, tb)))) then do return end end
 local L = (function() p.auraSw = OR(p.auraSw, AN(0)):filter(function(_, e)  return LE((b.t - e.t), c.auraWindowMs) end); return p.auraSw end)();
 L:push({t = b.t, deg = Math.round(adiff(nil, a.yaw, b.yaw)), names = AN(2, OR(ta.name, "a player"), OR(tb.name, "a player"))});
-if (LT(L.length, c.auraSwitches) or (T(p.auraAt) and ((b.t - p.auraAt) < 3000))) then do return end end
+if ((LT(L.length, c.auraSwitches) or (T(p.auraAt) and ((b.t - p.auraAt) < 3000))) or T(this:displacedLately(p, b.t))) then do return end end
 p.auraAt = b.t;
 local names = ACAT(NEW(Set, L:flatMap(function(_, e)  return e.names end))):slice(0, 3):join(" and ");
 this:add(p, "KillAura", 2, ("head snapped straight from one player to another " .. JSSTR(L.length) .. " times in " .. JSSTR(TOFIXED(((b.t - L[0].t) / 1000), 1)) .. "s while hitting (" .. JSSTR(names) .. "; turns of " .. JSSTR(L:map(function(_, e)  return (JSSTR(e.deg) .. JSSTR("°")) end):join(", ")) .. "), landing dead on each one"), t, c.auraVL); end
@@ -1254,7 +1260,7 @@ local r = run[0];
 if (not T(OR(q.hurts, AN(0)):some(function(_, h)  return (((not T(h.fall)) and GE(h.t, (Math.min(r.t, t) - 50))) and LE(h.t, (Math.max(r.t, t) + c.snapHurtMs))) end))) then do return false end end
 a.displaceHits = (OR(a.displaceHits, 0) + 1);
 local deg = Math.round(Math.min(out, back));
-this:add(a, "Displace", c.displaceVL, ("snapped their head " .. JSSTR(deg) .. "° onto " .. JSSTR(OR(q.name, "a player")) .. " for one update to hit them, then straight back (knockback goes where the head points); " .. JSSTR(a.displaceHits) .. " hit" .. JSSTR((GT(a.displaceHits, 1) and "s" or "")) .. " like this"), t, c.displaceVL);
+this:addDisplace(a, c.displaceVL, ("snapped their head " .. JSSTR(deg) .. "° onto " .. JSSTR(OR(q.name, "a player")) .. " for one update to hit them, then straight back (knockback goes where the head points); " .. JSSTR(a.displaceHits) .. " hit" .. JSSTR((GT(a.displaceHits, 1) and "s" or "")) .. " like this"), t);
 do return true end end
 Engine.steadySince = function(this, p, from, to)  local prev = from;
 for __i161, e in ITER(p.track) do do if LE(e.t, from) then goto __c162 end
@@ -1309,7 +1315,7 @@ local deg = Math.round(Math.min(out, back));
 local ups = ((run.length == 1) and "one update" or (JSSTR(run.length) .. " updates"));
 a.displaceHits = (OR(a.displaceHits, 0) + 1);
 local what = ((deg >= 135) and ("turned their head right round (" .. JSSTR(deg) .. "°) for " .. JSSTR(ups) .. " exactly when hitting " .. JSSTR(OR(v.name, "a player")) .. ", then straight back (knockback goes where the head points, so they flew back through them)") or ("turned their head " .. JSSTR(deg) .. "° sideways for " .. JSSTR(ups) .. " exactly when hitting " .. JSSTR(OR(v.name, "a player")) .. ", then straight back (knockback goes where the head points)"));
-this:add(a, "Displace", IFX(GE(deg, c.displaceOneAt), function() return c.displaceVL end, function() return 1 end), (JSSTR(what) .. "; " .. JSSTR(a.displaceHits) .. " hit" .. JSSTR((GT(a.displaceHits, 1) and "s" or "")) .. " like this"), t, c.displaceVL);
+this:addDisplace(a, IFX(GE(deg, c.displaceOneAt), function() return c.displaceVL end, function() return 1 end), (JSSTR(what) .. "; " .. JSSTR(a.displaceHits) .. " hit" .. JSSTR((GT(a.displaceHits, 1) and "s" or "")) .. " like this"), t);
 do return true end end
 Engine.onSwing = function(this, p, t)  (function() p.swingQ = OR(p.swingQ, AN(0)); return p.swingQ end)():push(t);
 if GT(p.swingQ.length, 20) then p.swingQ:shift(); end
@@ -1402,7 +1408,7 @@ if (not T(p.places:some(function(_, b)  return ANDF((((t - b.t) <= 400) and LE(b
 local snap = 0;
 local rs = p.rots:filter(function(_, r)  return (GE(r.t, (t - 450)) and LE(r.t, (t + 60))) end);
 do local i = 1; while LT(i, rs.length) do do local d = Math.hypot(wrap(nil, (rs[i].yaw - rs[(i - 1)].yaw)), (rs[i].pitch - rs[(i - 1)].pitch));
-if (((rs[i].t - rs[(i - 1)].t) <= 110) and (d > snap)) then snap = d; end end  i = i + 1; end end
+if ((((rs[i].t - rs[(i - 1)].t) <= 110) and GE(rs[(i - 1)].pitch, c.clutchSnapFromPitch)) and (d > snap)) then snap = d; end end  i = i + 1; end end
 local swapIn = OR(p.heldHistory, AN(0)):some(function(_, h)  return ANDF(ANDF(ANDF(isBlockItem(nil, h.id), function() return (not T(isBlockItem(nil, h.prev))) end), function() return ((t - h.t) >= 0) end), function() return ((t - h.t) <= 200) end) end);
 local chain = p.places:filter(function(_, b)  return (((t - b.t) <= 400) and LE(b.y, (Math.floor((b.feetY + 0.01)) - 1))) end).length;
 local score = 0;
@@ -1424,6 +1430,7 @@ local air = p.places:filter(function(_, b)  return ANDF(ANDF(LE((t - b.t), c.hit
 if LT(air.length, c.hitClutchBlocks) then do return end end
 local hits = OR(p.hurts, AN(0)):filter(function(_, h)  return (((not T(h.fall)) and GE(h.t, air[0].t)) and LE(h.t, t)) end).length;
 if LT(hits, c.hitClutchHits) then do return end end
+if ((pl.feetY - air[0].feetY) > 0.5) then do return end end
 local levels = NEW(Set, air:map(function(_, b)  return b.y end)).size;
 if (GT(levels, c.hitClutchLevels) or T(this:stalled(air[0].t, t))) then do return end end
 p.hitClutchAt = t;
