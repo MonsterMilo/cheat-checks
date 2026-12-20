@@ -3,7 +3,7 @@ plugin = {
     displayName = "Cheat Checks",
     command = "cheats",
     prefix = "§5CC",
-    version = "1.0.1",
+    version = "1.0.2",
     minStarfishVersion = "0.1.0-beta.16",
     description = "Advanced anticheat with 16 checks for bridging, movement and combat. Works in game and replays",
     dependencies = {
@@ -530,7 +530,8 @@ local function onFlag(f)
     rec.checks[f.check] = true
     rec.vl[f.check] = f.vl
     starfish.log.debug("Flagging " .. name .. " for " .. f.check .. " (VL " .. JSSTR(f.vl) .. "): " .. tostring(f.reason))
-    starfish.events.emit("cheatchecks:flag", { name = plain(name), uuid = rec.uuid, check = f.check, label = CHECK[f.check].label, vl = f.vl, reason = tostring(f.reason), replay = replay })
+    -- Starfish only lets a plugin emit events named after itself.
+    pcall(starfish.events.emit, "cheat-checks:flag", { name = plain(name), uuid = rec.uuid, check = f.check, label = CHECK[f.check].label, vl = f.vl, reason = tostring(f.reason), replay = replay })
     if S.muted[plain(name):lower()] then return end
     if not replay then pcall(partyFlag, name, rec.uuid, f.check, f.vl) end
     if not repeatOk(name .. "|" .. f.check, f.t) then return end
