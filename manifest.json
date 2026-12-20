@@ -1,7 +1,7 @@
 {
   "name": "cheat-checks",
   "display_name": "Cheat Checks",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Advanced anticheat with 16 checks for bridging, movement and combat. Works in game and replays",
   "prefix": "§5CC",
   "homepage": null,
@@ -14,19 +14,19 @@
   ],
   "commands": [
     {
-      "usage": "/check <player>",
+      "usage": "/cheats check <player>",
       "description": "Show a player's check levels"
     },
     {
-      "usage": "/flags",
+      "usage": "/cheats flags",
       "description": "Who flagged this game"
     },
     {
-      "usage": "/mute <player>",
+      "usage": "/cheats mute <player>",
       "description": "Hide or show a player's flags"
     },
     {
-      "usage": "/status",
+      "usage": "/cheats status",
       "description": "Show what the checks see"
     }
   ],
